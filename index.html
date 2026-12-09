@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FBFAF6">
+<title>Шаги</title>
+<style>
+:root{--bg:#FBFAF6;--or:#F97A1F;--red:#FF3B3B;--green:#34C759;--ink:#111;--mute:#8E8E93}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Display",system-ui,sans-serif}
+#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;
+ padding:calc(env(safe-area-inset-top) + 14px) 0 calc(env(safe-area-inset-bottom) + 12px);background:var(--bg)}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+h1{font-size:40px;font-weight:800;margin:0;letter-spacing:-.5px}
+.circ{width:52px;height:52px;border-radius:50%;background:#fff;border:0;display:grid;place-items:center;
+ box-shadow:0 4px 18px rgba(0,0,0,.07);margin-left:10px;cursor:pointer}
+.circ svg{width:24px;height:24px;stroke:#111;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#date{padding:4px 20px 0;color:var(--mute);font-size:17px;font-weight:500}
+.hero{text-align:center;color:var(--or);margin-top:22px;cursor:pointer}
+#big{font-size:96px;font-weight:600;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+#km{font-size:40px;font-weight:600;margin-top:10px}
+#fl{font-size:36px;font-weight:600;margin-top:4px}
+.stair{display:inline-block;width:.55em;height:.55em;margin-left:.15em;vertical-align:baseline;
+ background:currentColor;clip-path:polygon(0 100%,0 55%,50% 55%,50% 0,100% 0,100% 100%)}
+.chartwrap{flex:1;display:flex;flex-direction:column;justify-content:flex-end;margin-top:24px;min-height:330px}
+.chart{position:relative;display:flex;align-items:flex-end;gap:6px;padding:0 4px;height:300px}
+.goal{position:absolute;left:0;right:0;height:2px;background:var(--green)}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer}
+.val{font-size:16px;font-weight:600;margin-bottom:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{width:100%;border-radius:12px 12px 0 0;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;
+ align-items:center;padding-bottom:4px;transition:height .45s cubic-bezier(.2,.8,.2,1);min-height:44px}
+.bar b{font-size:15px;font-weight:600;line-height:1.15;white-space:nowrap}
+.col.sel .bar{box-shadow:inset 0 0 0 3px rgba(0,0,0,.18)}
+.days{display:flex;gap:6px;padding:8px 4px 0}
+.days div{flex:1;text-align:center;font-size:20px;font-weight:500}
+.sum{display:flex;align-items:center;gap:8px;margin:10px 8px 0;color:var(--or);font-size:20px;font-weight:600}
+.sum:before,.sum:after{content:"";flex:1;height:10px;border:2px solid var(--or);border-top:0}
+.sum:before{border-right:0;border-radius:0 0 0 10px}.sum:after{border-left:0;border-radius:0 0 10px 0}
+nav{margin:14px 14px 0;background:#fff;border-radius:40px;display:flex;padding:6px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+nav div{flex:1;text-align:center;font-size:12px;font-weight:600;padding:8px 0 6px;border-radius:30px}
+nav div svg{width:26px;height:26px;display:block;margin:0 auto 3px}
+nav .on{background:#EFEFEC;color:var(--green)}
+/* editing UI */
+.ed{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.ed.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:18px 20px calc(env(safe-area-inset-bottom) + 20px);
+ animation:up .3s cubic-bezier(.2,.8,.2,1);max-height:88vh;overflow:auto}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet h3{margin:0 0 12px;font-size:20px}
+.row{display:flex;gap:10px;margin-bottom:10px}
+label{flex:1;font-size:13px;color:var(--mute);font-weight:600}
+input{width:100%;font:inherit;font-size:18px;color:#111;border:0;background:#F2F2F7;border-radius:12px;padding:11px 12px;margin-top:4px}
+.btns{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.pill{flex:1;border:0;border-radius:30px;padding:13px 16px;font:inherit;font-weight:600;font-size:16px;background:#F2F2F7;color:#111;cursor:pointer}
+.pill.pri{background:var(--or);color:#fff}
+.src{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.src input{margin:0}
+.src .x{border:0;background:none;font-size:22px;color:var(--mute);cursor:pointer}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 12px}
+body.clean .circ.tool{visibility:hidden}
+</style>
+</head>
+<body>
+<div id="app">
+ <header>
+  <h1 id="title">Шаги</h1>
+  <div style="display:flex">
+   <button class="circ tool" id="shotBtn" title="Скрин"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg></button>
+   <button class="circ tool" id="setBtn" title="Настройки"><svg viewBox="0 0 24 24"><path d="M3 4v16h18M7 15l4-4 3 3 6-6M15 8h5v5"/></svg></button>
+  </div>
+ </header>
+ <div id="date"></div>
+ <div class="hero" id="hero">
+  <div id="big">0</div><div id="km"></div><div id="fl"></div>
+ </div>
+ <div class="chartwrap">
+  <div class="chart" id="chart"></div>
+  <div class="days" id="days"></div>
+  <div class="sum" id="sum"></div>
+ </div>
+ <nav>
+  <div class="on"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="12" width="5.5" height="10" rx="1.5"/><rect x="9.25" y="7" width="5.5" height="15" rx="1.5"/><rect x="16.5" y="3" width="5.5" height="19" rx="1.5"/></svg>Шаги</div>
+  <div><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="9" r="7"/><path d="M7 14l-3 7 3-1 2 3 2-6M17 14l3 7-3-1-2 3-2-6"/></svg>Достижения</div>
+  <div><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="13" cy="3.5" r="2.2"/><path d="M11 7l-3 5 2 1 2-3 1 3-3 9h2.5l2.5-7 2 3v4h2v-5l-2.5-4-.8-3.5 2 2.5H20v-2h-2.5L14 7z"/></svg>Тренировки</div>
+  <div><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 000-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 00-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 00-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 000 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 001.7 1L11 21h4l.4-2.9a7.6 7.6 0 001.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/></svg>Настройки</div>
+ </nav>
+</div>
+
+<!-- day editor -->
+<div class="ed" id="dayEd"><div class="sheet">
+ <h3 id="dayTitle">День</h3>
+ <div class="row"><label>Дата<input type="date" id="fDate"></label></div>
+ <div class="row">
+  <label>Шаги (итого)<input type="number" inputmode="numeric" id="fSteps"></label>
+  <label>Км<input type="number" inputmode="decimal" step="0.1" id="fKm" placeholder="авто"></label>
+  <label>Этажи<input type="number" inputmode="numeric" id="fFl"></label>
+ </div>
+ <div class="hint">С других устройств (часы, браслет, другой телефон). Шаги складываются в итог.</div>
+ <div id="srcList"></div>
+ <div class="btns">
+  <button class="pill" id="addSrc">+ Устройство</button>
+ </div>
+ <div class="btns" style="margin-top:14px">
+  <button class="pill" id="dayCancel">Отмена</button>
+  <button class="pill pri" id="daySave">Готово</button>
+ </div>
+</div></div>
+
+<!-- settings -->
+<div class="ed" id="setEd"><div class="sheet">
+ <h3>Настройки экрана</h3>
+ <div class="row"><label>Название<input id="sTitle"></label></div>
+ <div class="row">
+  <label>Выбранный день<input type="date" id="sDay"></label>
+  <label>Текст даты<input id="sDateText" placeholder="авто"></label>
+ </div>
+ <div class="row">
+  <label>Норма шагов<input type="number" inputmode="numeric" id="sGoal"></label>
+  <label>Длина шага, см<input type="number" inputmode="numeric" id="sStride"></label>
+ </div>
+ <div class="row">
+  <label>Красный, если меньше<input type="number" inputmode="numeric" id="sLow"></label>
+ </div>
+ <div class="btns">
+  <button class="pill" id="randBtn">Случайная неделя</button>
+  <button class="pill" id="cleanBtn">Скрыть кнопки</button>
+ </div>
+ <div class="btns">
+  <button class="pill" id="exportBtn">Экспорт данных</button>
+  <button class="pill" id="importBtn">Импорт</button>
+ </div>
+ <div class="btns" style="margin-top:14px">
+  <button class="pill pri" id="setSave">Готово</button>
+ </div>
+ <input type="file" id="importFile" accept=".json,application/json" hidden>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const DAYS=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const KEY='steps-app-v1';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=n=>Math.round(n).toLocaleString('ru-RU').replace(/ | /g,' ');
+
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S){
+ const t=new Date();S={title:'Шаги',day:iso(t),dateText:'',goal:10000,stride:72,low:3000,days:{}};
+ const demo=[[9262,22,6.4],[7742,8,5.1],[1575,8,1.0],[1741,8,1.2],[7885,19,5.2],[8156,24,5.3]];
+ S.days[iso(t)]={steps:8874,fl:17,km:6.3,src:[]};
+ demo.forEach((v,i)=>{const d=new Date(t);d.setDate(t.getDate()-i-1);S.days[iso(d)]={steps:v[0],fl:v[1],km:v[2],src:[]}});
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const get=k=>S.days[k]||{steps:0,fl:0,km:null,src:[]};
+const total=e=>(+e.steps||0)+(e.src||[]).reduce((a,s)=>a+(+s.steps||0),0);
+const kmOf=e=>(e.km!==null&&e.km!==''&&e.km!==undefined)?+e.km:total(e)*S.stride/100000;
+
+function render(){
+ $('#title').textContent=S.title;document.title=S.title;
+ const sel=parse(S.day);
+ $('#date').textContent=S.dateText||`${WD[sel.getDay()][0].toUpperCase()+WD[sel.getDay()].slice(1)}, ${sel.getDate()} ${MONTHS[sel.getMonth()]}`;
+ const e=get(S.day);
+ $('#big').textContent=fmt(total(e));
+ $('#km').textContent=kmOf(e).toFixed(1)+'км';
+ $('#fl').innerHTML=(+e.fl||0)+'<span class="stair"></span>';
+ const week=[];for(let i=6;i>=0;i--){const d=new Date(sel);d.setDate(sel.getDate()-i);week.push(d)}
+ const vals=week.map(d=>total(get(iso(d))));
+ const max=Math.max(S.goal,...vals)*1.12;
+ const ch=$('#chart');ch.innerHTML='';
+ const g=document.createElement('div');g.className='goal';g.style.bottom=(S.goal/max*100)+'%';ch.appendChild(g);
+ let sumS=0,sumK=0;
+ week.forEach((d,i)=>{
+  const k=iso(d),en=get(k),v=vals[i],km=kmOf(en);sumS+=v;sumK+=km;
+  const c=v<S.low?'var(--red)':'var(--or)';
+  const col=document.createElement('div');col.className='col'+(k===S.day?' sel':'');
+  col.innerHTML=`<div class="val" style="color:${c}">${fmt(v)}</div><div class="bar" style="background:${c};height:${Math.max(v/max*100,0)}%"><b>${+en.fl||0}<span class="stair"></span></b><b>${km.toFixed(1)}км</b></div>`;
+  col.onclick=()=>openDay(k);ch.appendChild(col);
+ });
+ $('#days').innerHTML=week.map(d=>`<div>${DAYS[d.getDay()]}</div>`).join('');
+ $('#sum').textContent=`${fmt(sumS)} · ${sumK.toFixed(1)} км · ${Math.round(sumS/(S.goal*7)*100)}% нормы`;
+}
+
+/* day editor */
+let editKey,editSrc;
+function srcRow(s,i){
+ return `<div class="src"><input placeholder="Устройство" value="${(s.name||'').replace(/"/g,'&quot;')}" data-i="${i}" data-f="name"><input type="number" inputmode="numeric" placeholder="шаги" value="${s.steps||''}" data-i="${i}" data-f="steps"><button class="x" data-del="${i}">×</button></div>`;
+}
+function drawSrc(){
+ $('#srcList').innerHTML=editSrc.map(srcRow).join('');
+ $('#srcList').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{editSrc[inp.dataset.i][inp.dataset.f]=inp.dataset.f==='steps'?+inp.value:inp.value});
+ $('#srcList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{editSrc.splice(+b.dataset.del,1);drawSrc()});
+}
+function openDay(k){
+ editKey=k;const e=get(k);editSrc=JSON.parse(JSON.stringify(e.src||[]));
+ const d=parse(k);$('#dayTitle').textContent=`${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+ $('#fDate').value=k;$('#fSteps').value=e.steps||'';$('#fFl').value=e.fl||'';
+ $('#fKm').value=(e.km===null||e.km===undefined)?'':e.km;
+ drawSrc();$('#dayEd').classList.add('open');
+}
+$('#addSrc').onclick=()=>{editSrc.push({name:'',steps:0});drawSrc()};
+$('#dayCancel').onclick=()=>$('#dayEd').classList.remove('open');
+$('#daySave').onclick=()=>{
+ const nk=$('#fDate').value||editKey;
+ const km=$('#fKm').value;
+ const entry={steps:+$('#fSteps').value||0,fl:+$('#fFl').value||0,km:km===''?null:+km,src:editSrc.filter(s=>s.name||s.steps)};
+ if(nk!==editKey){delete S.days[editKey];if(S.day===editKey)S.day=nk}
+ S.days[nk]=entry;save();render();$('#dayEd').classList.remove('open');
+};
+$('#hero').onclick=()=>openDay(S.day);
+
+/* settings */
+$('#setBtn').onclick=()=>{
+ $('#sTitle').value=S.title;$('#sDay').value=S.day;$('#sDateText').value=S.dateText;
+ $('#sGoal').value=S.goal;$('#sStride').value=S.stride;$('#sLow').value=S.low;
+ $('#setEd').classList.add('open');
+};
+$('#setSave').onclick=()=>{
+ S.title=$('#sTitle').value||'Шаги';S.day=$('#sDay').value||S.day;S.dateText=$('#sDateText').value;
+ S.goal=+$('#sGoal').value||10000;S.stride=+$('#sStride').value||72;S.low=+$('#sLow').value||0;
+ save();render();$('#setEd').classList.remove('open');
+};
+$('#randBtn').onclick=()=>{
+ const sel=parse($('#sDay').value||S.day);
+ for(let i=0;i<7;i++){const d=new Date(sel);d.setDate(sel.getDate()-i);
+  const st=Math.random()<.2?1200+Math.random()*1500:6000+Math.random()*6000;
+  S.days[iso(d)]={steps:Math.round(st),fl:Math.round(5+Math.random()*20),km:null,src:[]}}
+ save();render();
+};
+$('#cleanBtn').onclick=()=>{document.body.classList.add('clean');$('#setEd').classList.remove('open')};
+$('#title').onclick=()=>document.body.classList.remove('clean');
+$('#exportBtn').onclick=()=>{
+ const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='steps-data.json';a.click();
+};
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=async e=>{
+ try{const d=JSON.parse(await e.target.files[0].text());if(d.days){S=Object.assign(S,d);save();render();$('#setEd').classList.remove('open')}}catch(err){alert('Файл не подошёл')}
+};
+document.querySelectorAll('.ed').forEach(ed=>ed.onclick=e=>{if(e.target===ed)ed.classList.remove('open')});
+
+/* screenshot */
+$('#shotBtn').onclick=async()=>{
+ if(!window.html2canvas)return;
+ document.body.classList.add('clean');
+ const c=await html2canvas($('#app'),{backgroundColor:'#FBFAF6',scale:3});
+ document.body.classList.remove('clean');
+ c.toBlob(async b=>{
+  const f=new File([b],`steps-${S.day}.png`,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();
+ });
+};
+render();
+</script>
+</body>
+</html>

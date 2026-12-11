@@ -126,6 +126,13 @@ body.clean .circ.tool{visibility:hidden}
 #inst .lead{text-align:center;color:#8E8E93;font-size:15px;margin:-4px 0 10px}
 #inst .arrow{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 6px);transform:translateX(-50%);font-size:30px;color:#fff;animation:bob 1s ease-in-out infinite;z-index:10;display:none;text-shadow:0 2px 6px rgba(0,0,0,.4)}
 @keyframes bob{50%{transform:translate(-50%,8px)}}
+#inst .bigico{margin:10px 0 8px}
+#inst .sbar{display:flex;align-items:center;justify-content:space-around;background:#2C2C2E;border-radius:30px;padding:8px 10px;max-width:260px}
+#inst .sbar i{font-style:normal;color:#8E8E93;font-size:22px;width:28px;height:28px;display:grid;place-items:center;line-height:1}
+#inst .sbar i svg{width:20px;height:20px;stroke:#8E8E93;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#inst .sbar .hl{width:44px;height:44px;border-radius:50%;background:#0A84FF;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 4px rgba(10,132,255,.3);animation:pulse 1.4s ease-in-out infinite}
+#inst .sbar .hl svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(10,132,255,.12)}}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;
  padding:10px 16px;border-radius:20px;font-size:14px;font-weight:600;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;font-family:-apple-system,system-ui,sans-serif}
 .toast.on{opacity:1}
@@ -296,7 +303,9 @@ body.clean .circ.tool{visibility:hidden}
  <h3>Добавь «Шаги» на экран Домой</h3>
  <div class="lead">Будет открываться на весь экран, как обычное приложение</div>
  <div id="instIOS">
-  <div class="step"><span class="num">1</span><div><b>Открой в Safari.</b> Если сверху слева крестик ✕ (ссылка открыта из Telegram или другого приложения), нажми справа внизу <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span> компас или <b>•••</b> → <b>Open in Safari</b>. Если ✕ нет, ты уже в Safari.</div></div>
+  <div class="step"><span class="num">1</span><div><b>Сначала открой в Safari.</b> Если сверху слева крестик ✕ (ссылка из Telegram), нажми справа внизу вот такой значок:
+   <div class="bigico"><span class="sbar"><i>‹</i><i>›</i><i><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></i><b class="hl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M16.5 7.5l-6.2 2.8-2.8 6.2 6.2-2.8z" fill="currentColor" stroke="none"/></svg></b></span></div>
+   Откроется Safari. Если крестика нет, ты уже в Safari.</div></div>
   <div class="step"><span class="num">2</span><div>Нажми <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span> <b>Share</b>. Если кнопки не видно, сначала <b>•••</b> рядом с адресом.</div></div>
   <div class="step"><span class="num">3</span><div>Пролистай вниз и выбери <span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>Add to Home Screen</b>.</div></div>
   <div class="step"><span class="num">4</span><div>Справа вверху нажми <b>Add</b>. Иконка «Шаги» появится на экране Домой.</div></div>

@@ -115,6 +115,17 @@ input[type=color]{padding:3px;height:44px}
 .presets{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .preset{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #ddd;cursor:pointer}
 body.clean .circ.tool{visibility:hidden}
+/* install guide */
+#inst .step{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid #F2F2F7;font-size:16px;line-height:1.35}
+#inst .step:last-of-type{border-bottom:0}
+#inst .num{width:30px;height:30px;border-radius:50%;background:#F97A1F;color:#fff;font-weight:700;display:grid;place-items:center;flex:none;font-size:15px}
+#inst .ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#F2F2F7;vertical-align:middle;margin:0 2px}
+#inst .ico svg{width:18px;height:18px;stroke:#0A84FF;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#inst .appic{width:64px;height:64px;border-radius:15px;display:block;margin:0 auto 10px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+#inst h3{text-align:center}
+#inst .lead{text-align:center;color:#8E8E93;font-size:15px;margin:-4px 0 10px}
+#inst .arrow{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 6px);transform:translateX(-50%);font-size:30px;color:#fff;animation:bob 1s ease-in-out infinite;z-index:10;display:none;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+@keyframes bob{50%{transform:translate(-50%,8px)}}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;
  padding:10px 16px;border-radius:20px;font-size:14px;font-weight:600;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;font-family:-apple-system,system-ui,sans-serif}
 .toast.on{opacity:1}
@@ -266,6 +277,9 @@ body.clean .circ.tool{visibility:hidden}
   <button class="pill" id="todayBtn">Сегодня</button>
  </div>
  <div class="btns">
+  <button class="pill" id="instBtn">Добавить на экран Домой</button>
+ </div>
+ <div class="btns">
   <button class="pill" id="exportBtn">Экспорт</button>
   <button class="pill" id="importBtn">Импорт</button>
   <button class="pill del" id="resetBtn">Сброс</button>
@@ -275,6 +289,32 @@ body.clean .circ.tool{visibility:hidden}
   <button class="pill pri" id="setSave">Готово</button>
  </div>
  <input type="file" id="importFile" accept=".json,application/json" hidden>
+</div></div>
+<!-- install guide -->
+<div class="ed" id="inst"><div class="sheet">
+ <img class="appic" src="icon.png" alt="">
+ <h3>Добавь «Шаги» на экран Домой</h3>
+ <div class="lead">Будет открываться на весь экран, как обычное приложение</div>
+ <div id="instIOS">
+  <div class="step"><span class="num">1</span><div>Внизу Safari нажми <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span> <b>Share</b>. Если такой кнопки нет, сначала нажми <b>•••</b> или <b>≡</b> рядом с адресом, а потом <b>Share</b>.</div></div>
+  <div class="step"><span class="num">2</span><div>Пролистай список вниз и выбери <span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>Add to Home Screen</b>.</div></div>
+  <div class="step"><span class="num">3</span><div>Справа вверху нажми <b>Add</b>. Иконка «Шаги» появится на экране Домой.</div></div>
+  <div class="hint" id="instNotSafari" style="display:none">Открыто не в Safari. Скопируй ссылку и открой её в Safari, там эта кнопка точно есть.</div>
+ </div>
+ <div id="instAnd" style="display:none">
+  <div class="step"><span class="num">1</span><div>Нажми <b>⋮</b> в правом верхнем углу Chrome.</div></div>
+  <div class="step"><span class="num">2</span><div>Выбери <b>Add to Home screen</b> или <b>Install app</b>.</div></div>
+  <div class="step"><span class="num">3</span><div>Подтверди <b>Install</b>.</div></div>
+ </div>
+ <div id="instDesk" style="display:none">
+  <div class="step"><span class="num">1</span><div>Открой эту ссылку на телефоне в Safari (iPhone) или Chrome (Android).</div></div>
+  <div class="step"><span class="num">2</span><div>Там появится такая же подсказка с шагами.</div></div>
+ </div>
+ <div class="btns" style="margin-top:14px">
+  <button class="pill pri" id="instNative" style="display:none">Установить</button>
+  <button class="pill" id="instCopy">Скопировать ссылку</button>
+ </div>
+ <div class="btns"><button class="pill" id="instLater">Позже</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -567,6 +607,30 @@ $('#shotBtn').onclick=async()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();
  });
 };
+/* add to home screen */
+const INST='steps-inst-seen';
+const standalone=()=>window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const ua=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAnd=/Android/.test(ua);
+const isSafari=isIOS&&!/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|Telegram|FBAN|FBAV|Instagram/.test(ua);
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#instNative').style.display=''});
+function openInst(){
+ $('#instIOS').style.display=isIOS?'':'none';$('#instAnd').style.display=isAnd?'':'none';$('#instDesk').style.display=(!isIOS&&!isAnd)?'':'none';
+ $('#instNotSafari').style.display=isIOS&&!isSafari?'':'none';
+ $('#instNative').style.display=deferred?'':'none';
+ $('#setEd').classList.remove('open');$('#inst').classList.add('open');
+}
+function closeInst(){$('#inst').classList.remove('open');try{localStorage.setItem(INST,'1')}catch(e){}}
+$('#instLater').onclick=closeInst;
+$('#inst').addEventListener('click',e=>{if(e.target.id==='inst')closeInst()});
+$('#instBtn').onclick=()=>{if(standalone()){toast('Уже на экране Домой');return}openInst()};
+$('#instNative').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;closeInst()};
+$('#instCopy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href.split('#')[0]);toast('Ссылка скопирована')}catch(e){toast(location.href)}};
+addEventListener('appinstalled',closeInst);
+let instSeen=false;try{instSeen=!!localStorage.getItem(INST)}catch(e){}
+if(!standalone()&&!instSeen&&(isIOS||isAnd))setTimeout(openInst,900);
 render();
 </script>
 </body>
